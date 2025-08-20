@@ -1,0 +1,285 @@
+{% extends 'user_authentication/auth_base.html' %}
+
+{% block title %}Employee Registration{% endblock %}
+
+{% block extra_css %}
+<!-- Add Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    /* Custom styles for the time picker to force 24-hour format */
+    .flatpickr-time input[type="number"] {
+        font-size: 14px;
+    }
+    .flatpickr-time .numInputWrapper {
+        width: 40px;
+    }
+    .flatpickr-time .flatpickr-am-pm {
+        display: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="toast toast-{{ message.tags }} show" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000">
+                <div class="toast-header">
+                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% elif message.tags == 'info' %}info-circle{% else %}exclamation-circle{% endif %} me-2"></i>
+                    <strong class="me-auto">
+                        {% if message.tags == 'success' %}Success
+                        {% elif message.tags == 'error' %}Error
+                        {% elif message.tags == 'info' %}Information
+                        {% else %}Notice{% endif %}
+                    </strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body">
+                    {{ message }}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<div class="row justify-content-center">
+    <div>
+        <div class="card" style="width: 800px;">
+            <div class="card-header text-center">
+                <h5 class="mb-0">
+                    Employee Registration
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="last_name" class="form-label">
+                                <i class="fas fa-user me-1"></i>Last Name *
+                            </label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="first_name" class="form-label">
+                                <i class="fas fa-user me-1"></i>First Name *
+                            </label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="middle_name" class="form-label">
+                                <i class="fas fa-user me-1"></i>Middle Name
+                            </label>
+                            <input type="text" class="form-control" id="middle_name" name="middle_name">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="employee_id" class="form-label">
+                                <i class="fas fa-id-card me-1"></i>Employee ID *
+                            </label>
+                            <input type="text" class="form-control" id="employee_id" name="employee_id" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="employee_email" class="form-label">
+                                <i class="fas fa-envelope me-1"></i>Email Address *
+                            </label>
+                            <input type="email" class="form-control" id="employee_email" name="employee_email" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="company" class="form-label">
+                                <i class="fas fa-building me-1"></i>Company *
+                            </label>
+                            <input type="text" class="form-control" id="company" name="company" value="E-Konek Pilipinas, Inc." readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="department" class="form-label">
+                                <i class="fas fa-sitemap me-1"></i>Department *
+                            </label>
+                            <select class="form-select" id="department" name="department" required>
+                                <option value="">Select Department</option>
+                                {% for department in departments %}
+                                    <option value="{{ department.name }}">{{ department.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="position" class="form-label">
+                                <i class="fas fa-briefcase me-1"></i>Position *
+                            </label>
+                            <input type="text" class="form-control" id="position" name="position" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="manager_name" class="form-label">
+                                <i class="fas fa-user-tie me-1"></i>Manager's Name *
+                            </label>
+                            <input type="text" class="form-control" id="manager_name" name="manager_name" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="date_of_employment" class="form-label">
+                                <i class="fas fa-calendar me-1"></i>Date of Employment *
+                            </label>
+                            <input type="text" class="form-control datepicker" id="date_of_employment" name="date_of_employment" placeholder="mm-dd-yyyy" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="date_hired" class="form-label">
+                                <i class="fas fa-calendar-check me-1"></i>Date Hired *
+                            </label>
+                            <input type="text" class="form-control datepicker" id="date_hired" name="date_hired" placeholder="mm-dd-yyyy" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="schedule_time" class="form-label">
+                                <i class="fas fa-clock me-1"></i>Schedule Time *
+                            </label>
+                            <input type="text" class="form-control timepicker" id="schedule_time" name="schedule_time" placeholder="HH:mm" required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Register
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block additional_card %}
+<div class="row justify-content-center">
+    <div>
+        <div class="card additional-card" style="width: 800px;">
+            <div class="additional-card-body">
+                <p class="text-center">Already Have an Account?<a href="{% url 'login' %}"> Login to Account</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Add Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const inputs = form.querySelectorAll('input, select');
+    const emailInput = document.getElementById('employee_email');
+    
+    // Email validation function
+    function isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    }
+    
+    // Validate input on blur
+    inputs.forEach(input => {
+        if (!input.classList.contains('datepicker') && 
+            !input.classList.contains('timepicker') && 
+            input.id !== 'middle_name') {
+            
+            input.addEventListener('blur', function() {
+                if (this.hasAttribute('required')) {
+                    if (!this.value.trim()) {
+                        this.classList.add('is-invalid');
+                        this.classList.remove('is-valid');
+                    } else if (this.type === 'email') {
+                        if (isValidEmail(this.value)) {
+                            this.classList.add('is-valid');
+                            this.classList.remove('is-invalid');
+                        } else {
+                            this.classList.add('is-invalid');
+                            this.classList.remove('is-valid');
+                        }
+                    } else {
+                        this.classList.add('is-valid');
+                        this.classList.remove('is-invalid');
+                    }
+                }
+            });
+        }
+    });
+
+    // Form submission validation
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        let emptyFields = [];
+        
+        inputs.forEach(input => {
+            if (input.hasAttribute('required') && !input.value.trim()) {
+                input.classList.add('is-invalid');
+                isValid = false;
+                emptyFields.push(input.previousElementSibling.textContent.replace('*', '').trim());
+            }
+        });
+        
+        // Check email validity
+        if (emailInput.value.trim() && !isValidEmail(emailInput.value)) {
+            emailInput.classList.add('is-invalid');
+            isValid = false;
+            alert('Please enter a valid email address.');
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            if (emptyFields.length > 0) {
+                alert('Please fill in all required fields: \n' + emptyFields.join('\n'));
+            }
+        }
+    });
+});
+
+// Keep your existing date and time picker configuration
+const dateConfig = {
+    dateFormat: "m-d-Y",
+    allowInput: true,
+    disableMobile: true,
+    yearRange: "1900:2025",  // Allow selection from past years
+    onChange: function(selectedDates, dateStr, instance) {
+        if (selectedDates[0]) {
+            instance.element.classList.add('is-valid');
+            instance.element.classList.remove('is-invalid');
+        }
+    }
+};
+
+// Initialize all date pickers
+const datePickers = document.querySelectorAll('.datepicker');
+datePickers.forEach(function(elem) {
+    flatpickr(elem, dateConfig);
+});
+
+// Initialize time picker with 24-hour format
+const timePickers = document.querySelectorAll('.timepicker');
+timePickers.forEach(function(elem) {
+    flatpickr(elem, {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true,
+        minuteIncrement: 1,
+        disableMobile: true,
+        onChange: function(selectedDates, timeStr, instance) {
+            if (timeStr) {
+                instance.element.classList.add('is-valid');
+                instance.element.classList.remove('is-invalid');
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
